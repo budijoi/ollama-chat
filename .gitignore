@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+data/sessions.json
+data/config.json
+data/preview/
+data/*.tmp
+.tmp-test/
+.DS_Store
