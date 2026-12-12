@@ -6,6 +6,29 @@ Dibangun hanya dengan **Python standard library** + HTML/CSS/JavaScript vanilla,
 
 ![fitur](https://img.shields.io/badge/Ollama-lokal-7c6cff) ![python](https://img.shields.io/badge/Python-3.9%2B-3776ab)
 
+## Tampilan
+
+![Chat dengan kartu file HTML, blok kode HTML, dan blok kode Python](screenshots/chat.png)
+
+*Chat streaming dengan sidebar sesi & monitor sistem (CPU/RAM/suhu), kartu file
+`kalkulator.html`, serta blok kode HTML/Python lengkap dengan tombol **Pratinjau**,
+**Unduh**, dan **Salin**.*
+
+![Pratinjau HTML kalkulator di dalam aplikasi](screenshots/html-preview.png)
+
+*Pratinjau HTML langsung di aplikasi (iframe terisolasi), dengan opsi **Buka di browser
+default** untuk membukanya di browser bawaan sistem.*
+
+![Menu model berisi model Gemini cloud dan Ollama lokal, plus formulir unduh model](screenshots/model-menu.png)
+
+*Menu model: model Google Gemini (cloud) dan Ollama (lokal) berdampingan, pencarian
+model, serta formulir unduh model Ollama langsung dari UI.*
+
+![Pengaturan: API key Gemini, system prompt, bahasa jawaban, dan temperature](screenshots/settings.png)
+
+*Pengaturan: API key Gemini (tersimpan lokal, hanya pratinjau terpotong yang tampil),
+system prompt, bahasa jawaban, dan temperature.*
+
 ## Fitur
 
 - **Deteksi model otomatis** dari Ollama, lengkap dengan parameter, kuantisasi, ukuran,
@@ -87,6 +110,52 @@ Contoh:
 OLLAMA_HOST=http://192.168.1.10:11434 PORT=9000 python3 server.py
 ```
 
+### Otomatis berjalan setelah reboot (macOS, LaunchAgent)
+
+Daftarkan aplikasi sebagai LaunchAgent agar `launchd` menyalakannya setiap login
+(`RunAtLoad`) dan menyalakan ulang bila prosesnya mati (`KeepAlive`):
+
+1. **Penting (macOS):** letakkan proyek di luar folder yang dilindungi TCC — misalnya
+   `~/Developer/ollama-chat`, **bukan** `~/Documents`, `~/Desktop`, atau `~/Downloads`.
+   Proses dari `launchd` akan gagal membaca folder-folder itu
+   ("Operation not permitted") dan server tidak akan start.
+2. Buat file `~/Library/LaunchAgents/com.ollamachat.server.plist`:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key><string>com.ollamachat.server</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/usr/bin/python3</string>
+		<string>/PATH/TO/ollama-chat/server.py</string>
+	</array>
+	<key>WorkingDirectory</key><string>/PATH/TO/ollama-chat</string>
+	<key>RunAtLoad</key><true/>
+	<key>KeepAlive</key><true/>
+	<key>StandardOutPath</key><string>/Users/ANDA/Library/Logs/ollama-chat.log</string>
+	<key>StandardErrorPath</key><string>/Users/ANDA/Library/Logs/ollama-chat.error.log</string>
+</dict>
+</plist>
+```
+
+Ganti `/PATH/TO/ollama-chat` dan `/Users/ANDA` dengan path Anda, lalu daftarkan:
+
+```bash
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.ollamachat.server.plist
+```
+
+Perintah lain: berhenti `launchctl bootout gui/$(id -u)/com.ollamachat.server`;
+mulai ulang paksa `launchctl kickstart -k gui/$(id -u)/com.ollamachat.server`;
+hapus permanen = bootout lalu hapus file plist. Log keluaran ada di
+`~/Library/Logs/ollama-chat.log`, log galat di `ollama-chat.error.log`.
+
+Catatan: LaunchAgent berjalan **setelah login** pengguna (bukan sebelum login).
+Ollama.app sudah memasang login agent sendiri sehingga ikut bangun otomatis —
+pastikan peluncurannya aktif di aplikasi Ollama bila perlu.
+
 ## Cara pakai singkat
 
 1. Pilih model di dropdown kiri atas. Daftar diambil langsung dari Ollama.
@@ -154,6 +223,7 @@ OLLAMA_HOST=http://192.168.1.10:11434 PORT=9000 python3 server.py
 │   ├── index.html
 │   ├── styles.css
 │   └── app.js
+├── screenshots/         # gambar tampilan aplikasi (dipakai README ini)
 ├── data/
 │   ├── sessions.json    # riwayat percakapan (dibuat otomatis)
 │   ├── config.json      # API key Gemini (dibuat saat key disimpan, izin 600)
